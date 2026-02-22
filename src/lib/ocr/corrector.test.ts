@@ -87,7 +87,15 @@ const RAW_000000051 =
 const RAW_490867715 =
     "    _  _  _  _  _  _     _ \n" +
     "|_||_|| ||_||_   |  |  | _ \n" +
-    "  | _||_||_||_|  |  |  | _|\n" +
+    "  | _||_||_||_|  |  |  | _| \n" +
+    "                           ";
+
+// Hex mutation: DDDDDDDDD (ERR) -> corrected to DDDDDDDDB (OK)
+// D and B differ by one middle-row underscore.
+const RAW_DDDDDDDDD =
+    " _  _  _  _  _  _  _  _  _ \n" +
+    "| \\| \\| \\| \\| \\| \\| \\| \\| \\\n" +
+    "|_/|_/|_/|_/|_/|_/|_/|_/|_/\n" +
     "                           ";
 
 // ---------------------------------------------------------------------------
@@ -121,7 +129,7 @@ describe("generateCorrectedAccounts", () => {
 
     it("finds multiple alternatives for 888888888", () => {
         expect(generateCorrectedAccounts("888888888", glyphs(RAW_888888888))).toEqual([
-            "888886888", "888888880", "888888988",
+            "888886888", "888888880", "888888988", "88A888888",
         ]);
     });
 
@@ -133,7 +141,7 @@ describe("generateCorrectedAccounts", () => {
 
     it("finds multiple alternatives for 666666666", () => {
         expect(generateCorrectedAccounts("666666666", glyphs(RAW_666666666))).toEqual([
-            "666566666", "686666666",
+            "666566666", "6666666E6", "686666666",
         ]);
     });
 
@@ -190,7 +198,7 @@ describe("correctAccount", () => {
         const r = correctAccount("888888888", glyphs(RAW_888888888));
         expect(r.status).toBe("AMB");
         expect(r.result).toBe("888888888");
-        expect(r.alternatives).toEqual(["888886888", "888888880", "888888988"]);
+        expect(r.alternatives).toEqual(["888886888", "888888880", "888888988", "88A888888"]);
     });
 
     it("returns AMB for 555555555", () => {
@@ -202,7 +210,7 @@ describe("correctAccount", () => {
     it("returns AMB for 666666666", () => {
         const r = correctAccount("666666666", glyphs(RAW_666666666));
         expect(r.status).toBe("AMB");
-        expect(r.alternatives).toEqual(["666566666", "686666666"]);
+        expect(r.alternatives).toEqual(["666566666", "6666666E6", "686666666"]);
     });
 
     it("returns AMB for 999999999", () => {
@@ -232,6 +240,12 @@ describe("correctAccount", () => {
     it("leaves 490867715 as OK (no correction needed)", () => {
         const r = correctAccount("490867715", glyphs(RAW_490867715));
         expect(r.result).toBe("490867715");
+        expect(r.status).toBe("OK");
+    });
+
+    it("corrects hex DDDDDDDDD to OK DDDDDDDDB", () => {
+        const r = correctAccount("DDDDDDDDD", glyphs(RAW_DDDDDDDDD));
+        expect(r.result).toBe("DDDDDDDDB");
         expect(r.status).toBe("OK");
     });
 });

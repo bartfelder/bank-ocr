@@ -14,7 +14,7 @@ export function isValidChecksum(account: string): boolean {
     let sum = 0;
     for (let i = 0; i < 9; i++) {
         const ch = account[8 - i]; // d1 at index 8, d9 at index 0
-        const digit = parseInt(ch, 10);
+        const digit = parseInt(ch, 16);
         if (isNaN(digit)) return false;   // '?' or any non-digit → invalid
         sum += (i + 1) * digit;           // weight is (i+1): 1 for d1 … 9 for d9
     }

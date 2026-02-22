@@ -27,6 +27,18 @@ describe("isValidChecksum", () => {
         expect(isValidChecksum("123456789")).toBe(true);
     });
 
+    // --- Hex accounts ---
+    it("validates BBBBBBBBB (all 11s)", () => {
+        // 45 * 11 = 495, 495 % 11 = 0
+        expect(isValidChecksum("BBBBBBBBB")).toBe(true);
+    });
+
+    it("validates 000000A11 (contains A=10)", () => {
+        // 3*10 + 2*1 + 1*1 = 33, 33 % 11 = 0
+        expect(isValidChecksum("000000A11")).toBe(true);
+    });
+
+
     // --- Invalid accounts ---
     it("rejects 664371495 (ERR example from spec)", () => {
         expect(isValidChecksum("664371495")).toBe(false);

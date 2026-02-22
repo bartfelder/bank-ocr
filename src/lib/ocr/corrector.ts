@@ -18,8 +18,8 @@ export type CorrectionResult = {
  *   '_' → [' ']        (remove the underscore)
  */
 function getCharMutations(ch: string): string[] {
-    if (ch === " ") return ["|", "_"];
-    if (ch === "|" || ch === "_") return [" "];
+    if (ch === " ") return ["|", "_", "\\", "/"];
+    if (ch === "|" || ch === "_" || ch === "\\" || ch === "/") return [" "];
     return [];
 }
 

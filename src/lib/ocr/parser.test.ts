@@ -92,6 +92,43 @@ const ONE_TWO_THREE_FOUR_ILL_SIX_SEVEN_EIGHT_ILL =
     "  ||_  _|  | _||_|  ||_| _ \n" +
     "                           ";
 
+// Hex OCR entries (A-F)
+const A =
+    " _  _  _  _  _  _  _  _  _ \n" +
+    "|_||_||_||_||_||_||_||_||_|\n" +
+    "| || || || || || || || || |\n" +
+    "                           ";
+
+const B =
+    " _  _  _  _  _  _  _  _  _ \n" +
+    "|_\\|_\\|_\\|_\\|_\\|_\\|_\\|_\\|_\\\n" +
+    "|_/|_/|_/|_/|_/|_/|_/|_/|_/\n" +
+    "                           ";
+
+const C =
+    " _  _  _  _  _  _  _  _  _ \n" +
+    "|  |  |  |  |  |  |  |  |  \n" +
+    "|_ |_ |_ |_ |_ |_ |_ |_ |_ \n" +
+    "                           ";
+
+const D =
+    " _  _  _  _  _  _  _  _  _ \n" +
+    "| \\| \\| \\| \\| \\| \\| \\| \\| \\\n" +
+    "|_/|_/|_/|_/|_/|_/|_/|_/|_/\n" +
+    "                           ";
+
+const E =
+    " _  _  _  _  _  _  _  _  _ \n" +
+    "|_ |_ |_ |_ |_ |_ |_ |_ |_ \n" +
+    "|_ |_ |_ |_ |_ |_ |_ |_ |_ \n" +
+    "                           ";
+
+const F =
+    " _  _  _  _  _  _  _  _  _ \n" +
+    "|_ |_ |_ |_ |_ |_ |_ |_ |_ \n" +
+    "|  |  |  |  |  |  |  |  |  \n" +
+    "                           ";
+
 // ---------------------------------------------------------------------------
 // parseGlyph tests
 // ---------------------------------------------------------------------------
@@ -135,6 +172,30 @@ describe("parseGlyph", () => {
 
     it("recognises the '9' glyph", () => {
         expect(parseGlyph(" _ ", "|_|", " _|")).toBe("9");
+    });
+
+    it("recognises the 'A' glyph", () => {
+        expect(parseGlyph(" _ ", "|_|", "| |")).toBe("A");
+    });
+
+    it("recognises the 'B' glyph", () => {
+        expect(parseGlyph(" _ ", "|_\\", "|_/")).toBe("B");
+    });
+
+    it("recognises the 'C' glyph", () => {
+        expect(parseGlyph(" _ ", "|  ", "|_ ")).toBe("C");
+    });
+
+    it("recognises the 'D' glyph", () => {
+        expect(parseGlyph(" _ ", "| \\", "|_/")).toBe("D");
+    });
+
+    it("recognises the 'E' glyph", () => {
+        expect(parseGlyph(" _ ", "|_ ", "|_ ")).toBe("E");
+    });
+
+    it("recognises the 'F' glyph", () => {
+        expect(parseGlyph(" _ ", "|_ ", "|  ")).toBe("F");
     });
 
     it("returns '?' for an unknown glyph", () => {
@@ -189,6 +250,30 @@ describe("parseEntry – use case 1 (all-same digit entries)", () => {
 
     it("parses 123456789", () => {
         expect(parseEntry(ONE_TWO_THREE_FOUR_FIVE_SIX_SEVEN_EIGHT_NINE)).toBe("123456789");
+    });
+
+    it("parses AAAAAAAAA", () => {
+        expect(parseEntry(A)).toBe("AAAAAAAAA");
+    });
+
+    it("parses BBBBBBBBB", () => {
+        expect(parseEntry(B)).toBe("BBBBBBBBB");
+    });
+
+    it("parses CCCCCCCCC", () => {
+        expect(parseEntry(C)).toBe("CCCCCCCCC");
+    });
+
+    it("parses DDDDDDDDD", () => {
+        expect(parseEntry(D)).toBe("DDDDDDDDD");
+    });
+
+    it("parses EEEEEEEEE", () => {
+        expect(parseEntry(E)).toBe("EEEEEEEEE");
+    });
+
+    it("parses FFFFFFFFF", () => {
+        expect(parseEntry(F)).toBe("FFFFFFFFF");
     });
 });
 
