@@ -224,18 +224,18 @@ describe("parseFile", () => {
     });
 
     it("parses a single entry", () => {
-        expect(parseFile(ZERO)).toEqual(["000000000"]);
+        expect(parseFile(ZERO).map(e => e.account)).toEqual(["000000000"]);
     });
 
     it("parses multiple entries in sequence", () => {
         const file = [ZERO, ONE, TWO].join("\n");
-        expect(parseFile(file)).toEqual(["000000000", "111111111", "222222222"]);
+        expect(parseFile(file).map(e => e.account)).toEqual(["000000000", "111111111", "222222222"]);
     });
 
     it("parses all use case 1 entries from a combined file", () => {
         const file = [ZERO, ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE,
             ONE_TWO_THREE_FOUR_FIVE_SIX_SEVEN_EIGHT_NINE].join("\n");
-        expect(parseFile(file)).toEqual([
+        expect(parseFile(file).map(e => e.account)).toEqual([
             "000000000", "111111111", "222222222", "333333333", "444444444",
             "555555555", "666666666", "777777777", "888888888", "999999999",
             "123456789",

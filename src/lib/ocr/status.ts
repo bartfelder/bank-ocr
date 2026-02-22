@@ -1,12 +1,13 @@
 import { isValidChecksum } from "./checksum";
 
-export type AccountStatus = "OK" | "ERR" | "ILL";
+export type AccountStatus = "OK" | "ERR" | "ILL" | "AMB";
 
 /**
- * Determines the status of a parsed account number string.
+ * Determines the basic status of a parsed account number string.
+ * Does NOT apply error correction – use getStatusWithCorrection for that.
  *
  * Priority:
- *   1. Contains '?' → 'ILL'  (one or more illegible digits)
+ *   1. Contains '?' → 'ILL'
  *   2. Valid checksum → 'OK'
  *   3. Invalid checksum → 'ERR'
  */

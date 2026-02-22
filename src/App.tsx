@@ -2,18 +2,40 @@ import { useRef, useState } from "react";
 import { Card, CardContent, CardHeader } from "./components/ui/card";
 import { Button } from "./components/ui/button";
 import { parseFile } from "./lib/ocr/parser";
-import { getStatus, type AccountStatus } from "./lib/ocr/status";
+import { correctAccount } from "./lib/ocr/corrector";
+import type { AccountStatus } from "./lib/ocr/status";
+
+type Row = {
+    account: string;
+    accountStatus: AccountStatus;
+    alternatives?: string[];
+};
 
 type ParseState =
     | { status: "idle" }
-    | { status: "results"; rows: { account: string; accountStatus: AccountStatus }[] }
+    | { status: "results"; rows: Row[] }
     | { status: "error"; message: string };
 
 const STATUS_CLASSES: Record<AccountStatus, string> = {
     OK: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
     ERR: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300",
     ILL: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300",
+    AMB: "bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300",
 };
+
+function AccountCell({ account }: { account: string }) {
+    return (
+        <span className="font-mono">
+            {account.split("").map((ch, i) =>
+                ch === "?" ? (
+                    <span key={i} className="text-destructive font-bold">?</span>
+                ) : (
+                    <span key={i}>{ch}</span>
+                )
+            )}
+        </span>
+    );
+}
 
 export default function App() {
     const inputRef = useRef<HTMLInputElement>(null);
@@ -30,18 +52,20 @@ export default function App() {
                 setState({ status: "error", message: "Could not read file." });
                 return;
             }
-            const accounts = parseFile(content);
-            if (accounts.length === 0) {
+            const entries = parseFile(content);
+            if (entries.length === 0) {
                 setState({ status: "error", message: "No account numbers found in the file." });
-            } else {
-                setState({
-                    status: "results",
-                    rows: accounts.map((account) => ({
-                        account,
-                        accountStatus: getStatus(account),
-                    })),
-                });
+                return;
             }
+            const rows: Row[] = entries.map(({ account, glyphs }) => {
+                const correction = correctAccount(account, glyphs);
+                return {
+                    account: correction.result,
+                    accountStatus: correction.status,
+                    alternatives: correction.alternatives,
+                };
+            });
+            setState({ status: "results", rows });
         };
         reader.onerror = () =>
             setState({ status: "error", message: "Failed to read the selected file." });
@@ -50,7 +74,6 @@ export default function App() {
 
     return (
         <main className="flex flex-col items-center justify-center min-h-screen gap-6 p-6 bg-background">
-            {/* Hidden file input */}
             <input
                 ref={inputRef}
                 type="file"
@@ -59,11 +82,11 @@ export default function App() {
                 onChange={handleFileChange}
             />
 
-            <Card className="w-full max-w-lg">
+            <Card className="w-full max-w-2xl">
                 <CardHeader>
                     <h1 className="text-2xl font-bold">Bank OCR</h1>
                     <p className="text-sm text-muted-foreground">
-                        Select a scanned OCR text file to parse it into account numbers.
+                        Select a scanned OCR text file to parse and validate account numbers.
                     </p>
                 </CardHeader>
                 <CardContent>
@@ -76,7 +99,7 @@ export default function App() {
             )}
 
             {state.status === "results" && (
-                <Card className="w-full max-w-lg">
+                <Card className="w-full max-w-2xl">
                     <CardHeader>
                         <h2 className="text-lg font-semibold">
                             Parsed accounts ({state.rows.length})
@@ -93,26 +116,31 @@ export default function App() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {state.rows.map(({ account, accountStatus }, idx) => (
-                                        <tr key={idx} className="border-b last:border-0 hover:bg-muted/50">
-                                            <td className="py-2 px-3 text-muted-foreground">{idx + 1}</td>
-                                            <td className="py-2 px-3 font-mono">
-                                                {account.split("").map((ch, i) =>
-                                                    ch === "?" ? (
-                                                        <span key={i} className="text-destructive font-bold">?</span>
-                                                    ) : (
-                                                        <span key={i}>{ch}</span>
-                                                    )
-                                                )}
-                                            </td>
-                                            <td className="py-2 px-3">
-                                                <span
-                                                    className={`inline-block px-2 py-0.5 rounded text-xs font-semibold ${STATUS_CLASSES[accountStatus]}`}
-                                                >
-                                                    {accountStatus}
-                                                </span>
-                                            </td>
-                                        </tr>
+                                    {state.rows.map(({ account, accountStatus, alternatives }, idx) => (
+                                        <>
+                                            <tr
+                                                key={idx}
+                                                className="border-b last:border-0 hover:bg-muted/50"
+                                            >
+                                                <td className="py-2 px-3 text-muted-foreground">{idx + 1}</td>
+                                                <td className="py-2 px-3">
+                                                    <AccountCell account={account} />
+                                                </td>
+                                                <td className="py-2 px-3">
+                                                    <span className={`inline-block px-2 py-0.5 rounded text-xs font-semibold ${STATUS_CLASSES[accountStatus]}`}>
+                                                        {accountStatus}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            {alternatives && alternatives.length > 0 && (
+                                                <tr key={`${idx}-amb`} className="border-b last:border-0 bg-muted/20">
+                                                    <td />
+                                                    <td colSpan={2} className="py-1 px-3 text-xs text-muted-foreground font-mono">
+                                                        Alternatives: [{alternatives.join(", ")}]
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </>
                                     ))}
                                 </tbody>
                             </table>
